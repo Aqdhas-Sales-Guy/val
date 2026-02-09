@@ -1,312 +1,362 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Will you be my Valentine?</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will you be my Valentine?</title>
 
-  <!-- Confetti library -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-  <style>
-    :root {
-      --bg1: #ffd6e7;
-      --bg2: #ffeef6;
-      --card: #ffffffcc;
-      --yes: #ff3b7a;
-      --yesHover: #ff1f68;
-    }
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #ffd1dc 0%, #ffb6c9 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow: hidden;
+}
 
-    * { box-sizing: border-box; }
+.container {
+    background: white;
+    border-radius: 30px;
+    padding: 40px 30px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
 
-    body {
-      margin: 0;
-      min-height: 100svh;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
-      font-family: system-ui, sans-serif;
-      overflow: hidden;
-      padding: 16px;
-    }
+/* Floating cat */
+.cat {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 30px;
+    position: relative;
+    animation: float 3s ease-in-out infinite;
+}
 
-    /* FULL-SCREEN CONFETTI CANVAS */
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 9999;
-    }
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
 
-    .card {
-      width: min(720px, 92vw);
-      padding: 26px 22px;
-      background: var(--card);
-      backdrop-filter: blur(10px);
-      border-radius: 22px;
-      text-align: center;
-      box-shadow: 0 18px 60px rgba(0,0,0,.15);
-      max-height: 100vh;
-      overflow-y: auto;
-      overflow-x: hidden;
-    }
+.cat-face {
+    width: 150px;
+    height: 120px;
+    background: #ffcba4;
+    border-radius: 50%;
+    position: relative;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
 
-    .art {
-      width: min(260px, 80vw);
-      margin: 0 auto 10px;
-      display: block;
-      filter: drop-shadow(0 10px 14px rgba(0,0,0,.12));
-    }
+.ear {
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-bottom: 30px solid #ffcba4;
+    position: absolute;
+    top: -15px;
+}
 
-    h1 {
-      font-size: clamp(26px, 4vw, 44px);
-      margin: 12px 0 18px;
-    }
+.ear-left { left: 20px; transform: rotate(-15deg); }
+.ear-right { right: 20px; transform: rotate(15deg); }
 
-    .button-zone {
-      position: relative;
-      width: min(520px, 92%);
-      height: 150px;
-      margin: 0 auto;
-      touch-action: none;
-    }
+.eye {
+    width: 12px;
+    height: 12px;
+    background: #333;
+    border-radius: 50%;
+    position: absolute;
+    top: 45px;
+}
 
-    button {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      padding: 16px 24px;
-      font-size: 18px;
-      font-weight: 800;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0,0,0,.14);
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform .12s ease, background .12s ease;
-    }
+.eye-left { left: 45px; }
+.eye-right { right: 45px; }
 
-    #yesBtn {
-      left: 18%;
-      background: var(--yes);
-      color: #fff;
-    }
-    #yesBtn:hover { background: var(--yesHover); }
+.nose {
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 10px solid #ff9ec9;
+    position: absolute;
+    bottom: 35px;
+    left: 50%;
+    transform: translateX(-50%);
+}
 
-    #noBtn {
-      left: 62%;
-      background: #e5e7eb;
-      color: #111827;
-    }
+.heart {
+    width: 40px;
+    height: 40px;
+    position: absolute;
+    top: -10px;
+    right: 10px;
+    animation: heartbeat 1.5s ease-in-out infinite;
+}
 
-    .hint {
-      margin-top: 10px;
-      font-size: 13px;
-      opacity: .7;
-    }
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.1); }
+    50% { transform: scale(1); }
+}
 
-    .result {
-      display: none;
-      margin-top: 18px;
-      animation: pop .35s ease;
-    }
+.heart::before,
+.heart::after {
+    content: "";
+    width: 20px;
+    height: 32px;
+    background: #ff6b9d;
+    border-radius: 20px 20px 0 0;
+    position: absolute;
+}
 
-    .result h2 {
-      font-size: clamp(30px, 4.5vw, 46px);
-      margin: 10px 0;
-    }
+.heart::before {
+    left: 0;
+    transform: rotate(-45deg);
+    transform-origin: 0 100%;
+}
 
-    .fireworks {
-      width: min(380px, 90vw);
-      margin: 0 auto;
-      display: block;
-    }
+.heart::after {
+    right: 0;
+    transform: rotate(45deg);
+    transform-origin: 100% 100%;
+}
 
-    @keyframes pop {
-      from { transform: scale(.96); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-  </style>
+h1 {
+    font-size: 28px;
+    color: #333;
+    margin-bottom: 20px;
+    font-weight: 700;
+}
+
+/* BUTTON AREA (modified for runaway effect) */
+.button-container {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    height: 120px;
+    margin: 30px auto 0;
+}
+
+button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 15px 40px;
+    font-size: 18px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.2s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.yes-btn {
+    left: 15%;
+    background: linear-gradient(135deg, #ff6b9d 0%, #ff8fab 100%);
+    color: white;
+}
+
+.yes-btn:hover {
+    transform: translateY(-50%) scale(1.05);
+}
+
+.no-btn {
+    left: 60%;
+    background: #f0f0f0;
+    color: #666;
+}
+
+/* SUCCESS SCREEN */
+.success-screen {
+    display: none;
+}
+
+.success-screen.active {
+    display: block;
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.celebration {
+    font-size: 80px;
+    margin-bottom: 20px;
+}
+
+.success-text {
+    font-size: 32px;
+    color: #ff6b9d;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.success-message {
+    font-size: 20px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.activated {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 20px 0;
+    color: #ff6b9d;
+}
+
+.romantic-text {
+    font-size: 16px;
+    color: #888;
+    font-style: italic;
+    margin: 20px 0;
+}
+
+.gif-container img {
+    width: 100%;
+    border-radius: 15px;
+}
+
+/* FLOATING HEARTS BACKGROUND */
+.hearts-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.floating-heart {
+    position: absolute;
+    font-size: 30px;
+    animation: floatUp 4s ease-in infinite;
+    opacity: 0;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-100vh); opacity: 0; }
+}
+</style>
 </head>
 
 <body>
-  <canvas id="confettiCanvas"></canvas>
 
-  <main class="card">
-    <!-- ANIMAL WITH HEART -->
-    <svg class="art" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="fur" x1="0" x2="1">
-          <stop offset="0" stop-color="#f7c7a1"/>
-          <stop offset="1" stop-color="#f2a97b"/>
-        </linearGradient>
-        <linearGradient id="heart" x1="0" x2="1">
-          <stop offset="0" stop-color="#ff4d7d"/>
-          <stop offset="1" stop-color="#ff1f68"/>
-        </linearGradient>
-      </defs>
+<div class="hearts-bg" id="heartsBackground"></div>
 
-      <path d="M250 50 C250 33 270 25 282 38
-               C294 25 314 33 314 50
-               C314 78 282 92 282 106
-               C282 92 250 78 250 50Z"
-            fill="url(#heart)"/>
+<div class="container">
+<div id="questionScreen">
 
-      <path d="M90 120 C90 70 140 40 190 60
-               C240 40 290 70 290 120
-               C290 180 240 210 190 210
-               C140 210 90 180 90 120Z"
-            fill="url(#fur)"/>
+<div class="cat">
+<div class="cat-face">
+<div class="ear ear-left"></div>
+<div class="ear ear-right"></div>
+<div class="eye eye-left"></div>
+<div class="eye eye-right"></div>
+<div class="nose"></div>
+</div>
+<div class="heart"></div>
+</div>
 
-      <path d="M110 92 L95 55 L140 78 Z" fill="#f2a97b"/>
-      <path d="M270 92 L285 55 L240 78 Z" fill="#f2a97b"/>
+<h1>Will you be my Valentine? 💕</h1>
 
-      <circle cx="160" cy="130" r="8"/>
-      <circle cx="220" cy="130" r="8"/>
+<div class="button-container" id="buttonContainer">
+<button class="yes-btn" id="yesBtn" onclick="showSuccess()">Yes! 💖</button>
+<button class="no-btn" id="noBtn">No</button>
+</div>
 
-      <path d="M190 144 C186 144 182 148 182 152
-               C182 160 190 164 190 170
-               C190 164 198 160 198 152
-               C198 148 194 144 190 144Z"
-            fill="#ff7aa2"/>
-    </svg>
+</div>
 
-    <h1>Will you be my Valentine? 💘</h1>
+<div class="success-screen" id="successScreen">
+<div class="celebration">🎉💖✨</div>
+<div class="success-text">She said YES!</div>
+<div class="success-message">You just made me the happiest person alive! 💕</div>
+<div class="success-message">Every moment with you feels like magic ✨</div>
+<div class="activated">💘 Valentine Mode: ACTIVATED 💘</div>
+<div class="romantic-text">"This is just the beginning of our beautiful story together..."</div>
+<div class="gif-container">
+<img src="https://media.giphy.com/media/g9582DNuQppxC/giphy.gif">
+</div>
+</div>
 
-    <section class="button-zone" id="zone">
-      <button id="yesBtn">Yes 😍</button>
-      <button id="noBtn">No 🙈</button>
-    </section>
+</div>
 
-    <!-- HINT -->
-    <div class="hint" id="hint">“No” seems a bit shy 😈</div>
+<script>
+/* SUCCESS */
+function showSuccess() {
+document.getElementById('questionScreen').style.display = 'none';
+document.getElementById('successScreen').classList.add('active');
+createFloatingHearts();
+}
 
-    <section class="result" id="result">
-      <h2>YAY! 🎉</h2>
-      <h1>Excellent choice 😏</h1>
-      <h2>Valentine mode: ACTIVATED 🎉💖</h2>
-      <p>This just got a whole lot cuter ✨</p>
-      <img
-        class="celebration"
-        src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif"
-        alt="Happy hearts"
-      />
+/* FLOATING HEARTS */
+function createFloatingHearts() {
+const container = document.getElementById('heartsBackground');
+const hearts = ['💕','💖','💗','💝','💓','💞'];
 
-    </section>
-  </main>
+setInterval(() => {
+const heart = document.createElement('div');
+heart.className = 'floating-heart';
+heart.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+heart.style.left = Math.random()*100 + '%';
+heart.style.fontSize = (20 + Math.random()*20) + 'px';
+container.appendChild(heart);
+setTimeout(()=>heart.remove(),4000);
+},300);
+}
 
-  <script>
-    const zone = document.getElementById("zone");
-    const yesBtn = document.getElementById("yesBtn");
-    const noBtn = document.getElementById("noBtn");
-    const result = document.getElementById("result");
-    const hint = document.getElementById("hint");
+/* RUNAWAY NO BUTTON */
+const buttonContainer = document.getElementById('buttonContainer');
+const noBtn = document.getElementById('noBtn');
 
-    /* ---------- CONFETTI ---------- */
-    const confettiCanvas = document.getElementById("confettiCanvas");
+function clamp(n,min,max){ return Math.max(min,Math.min(max,n)); }
 
-    function resizeConfettiCanvas() {
-      const dpr = Math.max(1, window.devicePixelRatio || 1);
-      confettiCanvas.width = Math.floor(window.innerWidth * dpr);
-      confettiCanvas.height = Math.floor(window.innerHeight * dpr);
-      confettiCanvas.style.width = "100vw";
-      confettiCanvas.style.height = "100vh";
-    }
+function moveNo(px,py){
+const zone = buttonContainer.getBoundingClientRect();
+const b = noBtn.getBoundingClientRect();
 
-    resizeConfettiCanvas();
-    window.addEventListener("resize", resizeConfettiCanvas);
-    window.addEventListener("orientationchange", () => setTimeout(resizeConfettiCanvas, 150));
+let dx=(b.left+b.width/2)-px;
+let dy=(b.top+b.height/2)-py;
+let mag=Math.hypot(dx,dy)||1;
+dx/=mag; dy/=mag;
 
-    const confettiInstance = confetti.create(confettiCanvas, {
-      resize: false,
-      useWorker: true
-    });
+let newLeft=(b.left-zone.left)+dx*120;
+let newTop=(b.top-zone.top)+dy*120;
 
-    function fullScreenConfetti() {
-      const end = Date.now() + 1600;
+newLeft=clamp(newLeft,0,zone.width-b.width);
+newTop=clamp(newTop,0,zone.height-b.height);
 
-      (function frame() {
-        confettiInstance({
-          particleCount: 12,
-          spread: 90,
-          startVelocity: 45,
-          ticks: 180,
-          origin: { x: Math.random(), y: Math.random() * 0.3 }
-        });
-        if (Date.now() < end) requestAnimationFrame(frame);
-      })();
+noBtn.style.left=newLeft+"px";
+noBtn.style.top=newTop+"px";
+noBtn.style.transform="none";
+}
 
-      setTimeout(() => {
-        confettiInstance({
-          particleCount: 300,
-          spread: 140,
-          startVelocity: 60,
-          ticks: 220,
-          origin: { x: 0.5, y: 0.55 }
-        });
-      }, 300);
-    }
+buttonContainer.addEventListener("pointermove",e=>{
+const b=noBtn.getBoundingClientRect();
+const d=Math.hypot(
+(b.left+b.width/2)-e.clientX,
+(b.top+b.height/2)-e.clientY
+);
+if(d<120) moveNo(e.clientX,e.clientY);
+});
 
-    /* ---------- YES BUTTON GROWS ---------- */
-    let yesScale = 1;
-    function growYes() {
-      yesScale = Math.min(2.2, yesScale + 0.1);
-      yesBtn.style.transform = `translateY(-50%) scale(${yesScale})`;
-    }
+noBtn.addEventListener("click",e=>e.preventDefault());
+</script>
 
-    /* ---------- NO BUTTON RUNS AWAY ---------- */
-    function clamp(n, min, max) {
-      return Math.max(min, Math.min(max, n));
-    }
-
-    function moveNo(px, py) {
-      const z = zone.getBoundingClientRect();
-      const b = noBtn.getBoundingClientRect();
-
-      let dx = (b.left + b.width / 2) - px;
-      let dy = (b.top + b.height / 2) - py;
-      let mag = Math.hypot(dx, dy) || 1;
-      dx /= mag;
-      dy /= mag;
-
-      let newLeft = (b.left - z.left) + dx * 150;
-      let newTop  = (b.top - z.top) + dy * 150;
-
-      newLeft = clamp(newLeft, 0, z.width - b.width);
-      newTop  = clamp(newTop, 0, z.height - b.height);
-
-      noBtn.style.left = newLeft + "px";
-      noBtn.style.top = newTop + "px";
-      noBtn.style.transform = "none";
-
-      growYes();
-    }
-
-    zone.addEventListener("pointermove", e => {
-      const b = noBtn.getBoundingClientRect();
-      const d = Math.hypot(
-        (b.left + b.width / 2) - e.clientX,
-        (b.top + b.height / 2) - e.clientY
-      );
-      if (d < 140) moveNo(e.clientX, e.clientY);
-    });
-
-    noBtn.addEventListener("click", e => e.preventDefault());
-
-    /* ---------- YES CLICK ---------- */
-    yesBtn.addEventListener("click", () => {
-      zone.style.display = "none";
-      hint.style.display = "none";     // HIDE THE HINT
-      result.style.display = "block";
-      resizeConfettiCanvas();
-      fullScreenConfetti();
-    });
-  </script>
 </body>
 </html>
-
-
-
